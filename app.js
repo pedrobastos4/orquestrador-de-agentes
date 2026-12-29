@@ -83,6 +83,7 @@ async function conectar() {
   } catch {
     if (backend) return;
     backend = criarDemo(receber);
+    document.head.append(Object.assign(document.createElement("script"), { src: "audios/frases.js", onload: mostrarSom }));
   }
 }
 function receber(novo) {
@@ -602,6 +603,7 @@ function desenhar() {
   desenharFios();
   desenharTarefas();
   desenharUso();
+  if (estado.fala) mostrarSom();
   desenharFalta();
 }
 let visaoAtual = visao;

@@ -82,6 +82,8 @@ Cada tarefa faz pelo menos duas chamadas de IA, uma do agente e uma da conferên
 | --- | --- |
 | `servidor.py` | Orquestrador, agentes, aprovações e gravação |
 | `uso.py` | Leitura do plano e do uso de cada conta |
+| `fala.py` | Voz natural: download, leitura de números e geração do áudio |
+| `gravar_demo.py`, `audios/` | Frases da demonstração, gravadas com a mesma voz |
 | `time.js` | Agentes e modelos |
 | `app.js` | Central, tela de tarefas e painéis |
 | `uso.js` | Tela de uso |
@@ -89,9 +91,20 @@ Cada tarefa faz pelo menos duas chamadas de IA, uma do agente e uma da conferên
 | `demo.js`, `exemplos.js` | Modo demonstração |
 | `estilo.css` | Visual e versão para celular |
 
-Sem framework e sem dependências: Python puro no servidor, HTML, CSS e JavaScript na tela.
+Sem framework: Python puro no servidor, HTML, CSS e JavaScript na tela. Só a voz natural, que é opcional, baixa pacotes, e eles ficam em uma pasta separada.
 
-A voz é a do navegador, sempre a mais natural em português: no Edge é a Antônio, no Chrome é a do Google. As vozes naturais e o microfone podem usar os serviços online do navegador.
+## Voz
+
+A voz é a [Supertonic 3](https://huggingface.co/Supertone/supertonic-3), de código aberto: grátis, sem conta e sem chave. Na tela **Uso**, clique em **Baixar voz natural** (cerca de 450 MB, uma vez só) e escolha entre dez vozes.
+
+- **Roda no seu computador.** Depois de baixada, funciona sem internet, e nada do que ele fala sai do PC.
+- **Fica em uma pasta separada,** `.orquestrador-de-agentes`, dentro da sua pasta de usuário. Para remover, apague essa pasta.
+- **Antes de baixar, ou se ela falhar,** ele usa a voz mais natural do navegador.
+- **Na demonstração,** as frases já vêm gravadas. As que mudam, como horários, usam a voz do navegador.
+
+O microfone usa o reconhecimento de voz do navegador, que pode ser online.
+
+As vozes são geradas por IA. O modelo segue a licença [OpenRAIL-M](https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE), que tem restrições de uso, e o código dele é MIT.
 
 ## Próximos passos
 
@@ -100,4 +113,4 @@ A voz é a do navegador, sempre a mais natural em português: no Edge é a Antô
 
 ---
 
-Claude, ChatGPT, DeepSeek e OpenCode são nomes dos seus respectivos donos. Este projeto não tem ligação com eles.
+Claude, ChatGPT, DeepSeek, OpenCode e Supertonic são nomes dos seus respectivos donos. Este projeto não tem ligação com eles.

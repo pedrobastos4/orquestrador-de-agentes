@@ -64,14 +64,44 @@ function cartaoDeUso(ia) {
   c.append(fim);
   return c;
 }
+// Voz do orquestrador: roda neste computador. Até ser baixada, vale a voz do navegador.
+function cartaoDaVoz() {
+  const f = estado.fala, c = el("section", "ia voz"), topo = el("header"), nomes = el("div"), marca = el("span", "ico");
+  marca.innerHTML = '<svg class="icone" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 6.5v3M5 4v8M8 1.5v13M11 4v8M14 6.5v3"/></svg>';
+  nomes.append(el("h2", "", "Voz do orquestrador"), el("p", "plano", f.situacao === "pronta" ? "Grátis, roda neste computador" : "Voz do navegador"));
+  topo.append(marca, nomes);
+  c.append(topo);
+  if (f.situacao === "baixando") {
+    const barra = el("i", "barra");
+    barra.style.setProperty("--p", f.progresso + "%");
+    c.append(el("p", "", `Baixando a voz: ${f.progresso}%`), barra, el("p", "fraco", "Pode continuar usando. Ela entra sozinha quando terminar."));
+    return c;
+  }
+  if (f.situacao !== "pronta") {
+    if (f.erro) c.append(el("p", "esgotado", f.erro));
+    const b = botao("Baixar voz natural", () => agir("voz_baixar", {}, b));
+    b.classList.add("principal");
+    c.append(el("p", "", "Uma voz bem mais humana, grátis, sem conta e sem chave."), b, el("p", "fraco", "Baixa cerca de 450 MB uma vez só. Depois funciona até sem internet."));
+    return c;
+  }
+  const s = el("select");
+  s.append(...Object.entries(f.vozes).map(([id, nome]) => new Option(nome, id)));
+  s.value = f.voz;
+  s.onchange = async () => { if (await agir("voz_escolher", { voz: s.value }, s)) dizer("Oi! Esta é a minha voz agora."); else s.value = f.voz; };
+  c.append(rotulo("Voz", s), botao("Ouvir", () => dizer("Oi! Esta é a minha voz. O time está pronto quando você quiser.")), el("p", "fraco", "Voz gerada por IA (Supertonic 3). Nada do que ele fala sai deste computador."));
+  return c;
+}
 const minuto = () => Math.floor(Date.now() / 60000);
 function desenharUso() {
-  const s = $("uso"), r = $("resumo-uso"), chave = JSON.stringify([estado.uso, estado.agentes, estado.modo, minuto()]);
-  if (visao === "uso" && mudou(s, chave)) {
+  const s = $("uso"), r = $("resumo-uso"), chave = JSON.stringify([estado.uso, estado.agentes, estado.modo, estado.fala, minuto()]);
+  // Não redesenha com a lista de vozes aberta.
+  const mexendo = s.contains(document.activeElement) && document.activeElement.tagName === "SELECT" && !document.activeElement.disabled;
+  if (visao === "uso" && !mexendo && mudou(s, chave)) {
     const topo = el("header", "topo-uso"), grade = el("div", "ias");
     topo.append(el("p", "fraco", estado.modo === "demo" ? "Números de exemplo. Instalado no computador, eles vêm das suas contas." : "Lido direto das suas contas. Conta também o que você usa fora daqui."));
     if (estado.modo === "real") { const b = botao("Atualizar", () => agir("atualizar_uso", {}, b)); topo.append(b); }
     grade.append(...Object.keys(TIME.provedores).map(cartaoDeUso));
+    if (estado.fala) grade.append(cartaoDaVoz());
     s.replaceChildren(topo, grade);
   }
   if (!mudou(r, chave)) return;

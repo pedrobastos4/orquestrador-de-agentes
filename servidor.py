@@ -20,6 +20,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 import uso as medidor
+from fala import Fala
 
 AQUI = Path(__file__).resolve().parent
 DADOS = Path(os.environ.get("TIME_DADOS", AQUI / "dados")).resolve()
@@ -233,7 +234,7 @@ def publico():
         t["parcial"] = t["parcial"][-4000:]
         t.pop("anterior", None)
         ts.append(t)
-    return {**e, "tarefas": ts, "versao": versao, "falta": falta, "uso": uso, "modo": "real", "pasta": str(ENTREGAS / e["projeto"])}
+    return {**e, "tarefas": ts, "versao": versao, "falta": falta, "uso": uso, "fala": fala.estado, "modo": "real", "pasta": str(ENTREGAS / e["projeto"])}
 
 
 # ---------- uso de cada IA ----------
@@ -604,6 +605,8 @@ def livre():
 def agir(d):
     global e, cortes
     tipo = d.get("tipo")
+    if tipo in ("voz_baixar", "voz_escolher"):
+        return fala.baixar() if tipo == "voz_baixar" else fala.escolher(d.get("voz"))
     with trava:
         if tipo in ("ordem", "liberar", "liberar_todas", "mudar", "refazer") and falta:
             raise ValueError("Antes, entre na sua conta do Claude.")
@@ -792,12 +795,14 @@ class Site(BaseHTTPRequestHandler):
         origem = self.headers.get("Origin")
         if not self.casa() or not self.autorizado() or origem not in (f"http://127.0.0.1:{PORTA}", f"http://localhost:{PORTA}"):
             return self.erro(403, "Abra a página de novo.")
-        if self.path != "/api/acao" or not self.headers.get("Content-Type", "").startswith("application/json"):
+        if self.path not in ("/api/acao", "/api/fala") or not self.headers.get("Content-Type", "").startswith("application/json"):
             return self.erro(404, "Não encontrado.")
         try:
             d = json.loads(corpo)
             if not isinstance(d, dict):
                 raise ValueError("Pedido inválido.")
+            if self.path == "/api/fala":
+                return self.responder(200, fala.audio(texto_de(d, "texto", 200)), "audio/wav")
             agir(d)
             self.responder(200, "{}")
         except (ValueError, OSError) as x:
@@ -824,6 +829,7 @@ def vigiar_login():
 
 
 e = carregar()
+fala = Fala(DADOS, lambda: salvar(gravar=False))
 
 
 def main():
@@ -834,7 +840,7 @@ def main():
     except OSError:
         sys.exit(f"A porta {PORTA} já está em uso. O Time de agentes já deve estar aberto em http://localhost:{PORTA}")
     srv.daemon_threads = True
-    for f in (vigiar_login, vigiar_uso, vigiar_renovacao):
+    for f in (vigiar_login, vigiar_uso, vigiar_renovacao, fala.preparar):
         threading.Thread(target=f, daemon=True).start()
     print(f"Time de agentes em http://localhost:{PORTA}\nDeixe esta janela aberta. Para fechar, aperte Ctrl+C.", flush=True)
     if not os.environ.get("TIME_SEM_NAVEGADOR"):

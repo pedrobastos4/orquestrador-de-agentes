@@ -11,12 +11,68 @@ function melhorVoz() {
   return boas[0];
 }
 let naFila = null; // frase esperando a lista de vozes carregar
+let vez = 0, tocando = null; // a frase mais nova sempre vence as anteriores
+// Na demonstração publicada, as frases já vêm gravadas com a mesma voz do programa.
+const gravadas = () => window.GRAVADAS;
+const vozBoa = () => estado.fala?.situacao === "pronta";
+function calar() {
+  vez++;
+  naFila = null;
+  window.speechSynthesis?.cancel();
+  if (tocando) { tocando.pause(); tocando = null; }
+}
 function dizer(texto) {
   $("legenda").textContent = texto;
+  calar();
+  const minha = vez;
   falandoAte = performance.now() + Math.min(9000, 500 + texto.length * 62); // move o holograma mesmo sem som
-  naFila = null;
-  if (!som || !window.speechSynthesis) return;
-  speechSynthesis.cancel();
+  if (!som) return;
+  const frases = emFrases(texto);
+  const buscar = vozBoa() ? gerar : gravadas() && frases.every((f) => gravadas()[f]) ? async (f) => "audios/" + gravadas()[f] : null;
+  if (!buscar) return dizerNoNavegador(texto);
+  falandoAte = 0;
+  dizerNatural(frases, minha, buscar).catch((resto) => {
+    if (minha !== vez || !som) return;
+    calar();
+    texto = Array.isArray(resto) ? resto.join(" ") : texto;
+    falandoAte = performance.now() + Math.min(9000, 500 + texto.length * 62);
+    dizerNoNavegador(texto);
+  });
+}
+// Uma frase de cada vez: a primeira toca logo, enquanto a próxima é preparada.
+const emFrases = (texto) => texto.slice(0, 900).split(/(?<=[.!?:])\s+/).flatMap((f) => f.match(/.{1,180}(?:\s|$)|\S{1,180}/gsu) || []).map((f) => f.trim()).filter((f) => /[\p{L}\d]/u.test(f));
+async function gerar(texto) {
+  const r = await fetch("/api/fala", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texto }), signal: AbortSignal.timeout(30000) });
+  if (!r.ok) throw new Error();
+  return URL.createObjectURL(await r.blob());
+}
+async function dizerNatural(frases, minha, buscar) {
+  let proxima = buscar(frases[0]);
+  for (let i = 0; i < frases.length; i++) {
+    let url;
+    try {
+      url = await proxima;
+      if (minha !== vez || !som) return;
+      if (i + 1 < frases.length) { proxima = buscar(frases[i + 1]); proxima.catch(() => {}); }
+      await tocar(url);
+    } catch { throw frases.slice(i); } // o navegador termina do ponto em que parou
+    finally { if (url?.startsWith("blob:")) URL.revokeObjectURL(url); }
+    if (minha !== vez || !som) return;
+  }
+  tocando = null;
+  falandoAte = 0;
+}
+function tocar(url) {
+  const audio = (tocando = new Audio(url));
+  return new Promise((ok, falhou) => {
+    audio.onplaying = () => (falandoAte = performance.now() + (Number.isFinite(audio.duration) ? audio.duration * 1000 : 9000));
+    audio.onended = audio.onpause = ok;
+    audio.onerror = falhou;
+    audio.play().catch(falhou);
+  });
+}
+function dizerNoNavegador(texto) {
+  if (!window.speechSynthesis) return;
   const voz = melhorVoz();
   if (!voz) { naFila = { texto, quando: performance.now() }; return; }
   const f = new SpeechSynthesisUtterance(texto);
@@ -29,7 +85,7 @@ function dizer(texto) {
   speechSynthesis.speak(f);
 }
 function mostrarSom() {
-  const semVoz = !window.speechSynthesis || (speechSynthesis.getVoices().length > 0 && !melhorVoz());
+  const semVoz = !vozBoa() && !gravadas() && (!window.speechSynthesis || (speechSynthesis.getVoices().length > 0 && !melhorVoz()));
   $("som").textContent = semVoz ? "Sem voz neste navegador" : som ? "Com voz" : "Sem voz";
   $("som").title = semVoz ? "Este navegador não tem uma voz natural em português. No Edge ou no Chrome tem." : "";
   $("som").disabled = semVoz;
@@ -37,7 +93,7 @@ function mostrarSom() {
 }
 function trocarSom() {
   som = !som;
-  if (!som) window.speechSynthesis?.cancel();
+  if (!som) calar();
   mostrarSom();
 }
 window.speechSynthesis?.addEventListener?.("voiceschanged", () => {
@@ -50,7 +106,7 @@ const Escuta = window.SpeechRecognition || window.webkitSpeechRecognition;
 let ouvindo = null;
 function ouvir() {
   if (ouvindo) return ouvindo.stop();
-  window.speechSynthesis?.cancel();
+  calar();
   falandoAte = 0;
   const r = (ouvindo = new Escuta());
   r.lang = "pt-BR";
@@ -183,5 +239,5 @@ $("ordens").onsubmit = (ev) => {
 };
 mostrarSom();
 window.speechSynthesis?.getVoices(); // alguns navegadores só carregam as vozes depois do primeiro pedido
-addEventListener("pagehide", () => window.speechSynthesis?.cancel());
+addEventListener("pagehide", calar);
 requestAnimationFrame(animar);
