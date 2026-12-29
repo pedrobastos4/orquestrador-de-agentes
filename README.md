@@ -2,9 +2,11 @@
 
 Você fala com um agente principal. Ele divide o pedido em tarefas, distribui para outros agentes de IA e confere o que cada um entrega. **Nenhuma tarefa começa e nenhum arquivo é salvo sem o seu clique.**
 
+**[Abrir a demonstração](https://pedrobastos4.github.io/orquestrador-de-agentes/)** (roda no navegador, com respostas prontas e sem IA)
+
 ![Central: o orquestrador no centro, ligado por fios aos oito agentes](imagens/central.png)
 
-*In English: a local multi-agent orchestrator with a human in the loop. You talk (or type) to a lead agent, which plans tasks, delegates them to specialist agents and reviews their work. Nothing runs and nothing is written to disk until you approve it. Agents run on your own Claude Code login; without the local server, the page falls back to a scripted demo.*
+*In English ([live demo](https://pedrobastos4.github.io/orquestrador-de-agentes/)): a local multi-agent orchestrator with a human in the loop. You talk (or type) to a lead agent, which plans tasks, delegates them to specialist agents and reviews their work. Nothing runs and nothing is written to disk until you approve it. Agents run on your own Claude Code login; without the local server, the page falls back to a scripted demo.*
 
 ## Como funciona
 
@@ -47,7 +49,7 @@ No Windows, também dá para abrir o `iniciar.bat` com dois cliques. A página a
 
 Cada tarefa faz pelo menos duas chamadas de IA, uma do agente e uma da conferência, e elas contam no uso da sua conta do Claude.
 
-**Só para olhar:** abra o `index.html` direto. Sem o servidor, a página vira uma demonstração com respostas prontas, sem IA.
+**Só para olhar:** abra a [demonstração](https://pedrobastos4.github.io/orquestrador-de-agentes/) ou o arquivo `index.html`. Sem o servidor, a página vira uma demonstração com respostas prontas, sem IA.
 
 ## O time
 
