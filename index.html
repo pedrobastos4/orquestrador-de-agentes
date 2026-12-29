@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time de agentes</title>
+<meta name="description" content="Um agente principal que divide o trabalho entre outros agentes de IA. Só você libera e aprova as tarefas.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><path d='M9 16h7l7-8M16 16l7 8' stroke='%23999' stroke-width='2' fill='none'/><circle cx='8' cy='16' r='4' fill='%23d97757'/><circle cx='24' cy='8' r='4' fill='%231f9d7a'/><circle cx='24' cy='24' r='4' fill='%235b78ff'/></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body class="desligado">
+<div id="abertura" class="abertura">
+  <button id="ligar" class="ligar">Iniciar sistema</button>
+  <button id="ligar-mudo" class="discreto">Entrar sem voz</button>
+  <p class="fraco" id="nota-abertura"></p>
+</div>
+
+<header class="topo">
+  <h1>Time de agentes</h1>
+  <span class="aviso" id="aviso" hidden>Demonstração com respostas prontas</span>
+  <nav class="visoes" aria-label="Telas">
+    <button id="ver-central">Central</button>
+    <button id="ver-tarefas">Tarefas <span id="pendentes" class="selo" hidden></span></button>
+    <button id="ver-uso">Uso</button>
+  </nav>
+  <div class="menu">
+    <button id="ajustar" hidden>Recentralizar</button>
+    <button id="novo">Adicionar agente</button>
+    <button id="projeto-novo" hidden>Novo projeto</button>
+    <button id="ver-conversa">Conversa</button>
+    <button id="som" aria-pressed="true">Com voz</button>
+  </div>
+</header>
+
+<main id="quadro" class="quadro" aria-label="Quadro das IAs">
+  <div id="mundo" class="mundo">
+    <div class="aura"></div>
+    <svg id="fios" class="fios" aria-hidden="true"></svg>
+    <div id="janelas"></div>
+  </div>
+</main>
+
+<section id="tarefas" class="tarefas" aria-label="Tarefas"></section>
+<section id="uso" class="uso" aria-label="Uso das IAs"></section>
+
+<aside class="lateral" aria-label="Detalhes">
+  <header class="topo-painel"><h2 id="titulo-painel"></h2><button id="fechar-painel">Fechar</button></header>
+  <div id="painel" class="painel"></div>
+</aside>
+
+<footer class="comando">
+  <button id="resumo-uso" class="resumo-uso" title="Ver o uso de cada IA" hidden></button>
+  <div id="falta" class="falta" hidden></div>
+  <p id="legenda" class="legenda" aria-live="polite" aria-atomic="true"></p>
+  <form id="ordens" class="ordens">
+    <button type="button" id="falar" aria-label="Falar" title="Falar. O navegador pode enviar o áudio ao serviço de voz dele."><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
+    <input id="ordem" aria-label="Ordem para o orquestrador" autocomplete="off" maxlength="160">
+    <button id="enviar" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </form>
+</footer>
+
+<script src="time.js"></script>
+<script src="exemplos.js"></script>
+<script src="demo.js"></script>
+<script src="app.js"></script>
+<script src="uso.js"></script>
+<script src="voz.js"></script>
+<script>desenhar(); verTudo(); conectar();</script>
+</body>
+</html>
