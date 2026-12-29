@@ -111,6 +111,10 @@ As vozes são geradas por IA. O modelo segue a licença [OpenRAIL-M](https://hug
 - [ ] Fazer o ChatGPT e o DeepSeek trabalharem de verdade (hoje só o uso deles é lido)
 - [ ] Reabrir projetos antigos pela tela
 
+## Licença
+
+O código deste projeto é [MIT](LICENSE). A voz Supertonic 3 tem licença própria, explicada em [Voz](#voz).
+
 ---
 
 Claude, ChatGPT, DeepSeek, OpenCode e Supertonic são nomes dos seus respectivos donos. Este projeto não tem ligação com eles.
